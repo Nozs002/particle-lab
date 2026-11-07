@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+*.py[cod]
+/tests/
+
+# Reports, research documents, and generated experiment outputs
+/reports/
+/results/
+/YEU_CAU_DU_AN.md
+/fiji/WORKFLOW.md
