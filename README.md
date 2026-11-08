@@ -63,3 +63,7 @@ Chi tiết API xem [BACKEND.md](BACKEND.md); hướng dẫn giao diện xem [web
 - Chu vi tính theo cạnh pixel; circularity không mặc định tương đương phép đo ImageJ.
 
 Thư mục kiểm thử, báo cáo và kết quả sinh tự động được giữ ngoài repository.
+
+## Cấu trúc mã thuật toán
+
+Mã được tách thành 12 module theo tên thuật toán/phép đo. Xem [cấu trúc và cách import](src/README.md).

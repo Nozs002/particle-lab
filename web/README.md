@@ -1,6 +1,6 @@
 # Particle Lab — giao diện web
 
-Giao diện HTML/CSS/JavaScript thuần, đã kết nối API Otsu bằng Python. Không cần cài dependency JavaScript; backend dùng `requirements.txt` ở thư mục gốc.
+Giao diện HTML/CSS/JavaScript thuần, đã kết nối API ngưỡng hóa và phân tích hạt bằng Python. Không cần cài dependency JavaScript; backend dùng `requirements.txt` ở thư mục gốc.
 
 Chạy từ thư mục gốc dự án:
 
@@ -10,16 +10,16 @@ python server.py
 
 Mở http://127.0.0.1:8080. Chạy qua máy chủ này để sử dụng API; mở trực tiếp HTML hoặc máy chủ static chỉ xem được giao diện.
 
-Giao diện v0.2 phản ánh phạm vi 12 nội dung theo ba giai đoạn:
+Giao diện đã kết nối `/api/analyze` cho đủ phạm vi 12 nội dung:
 
-- Ngưỡng hóa: Global threshold cố định, Otsu, Triangle, Local threshold (Sauvola), MoLiM và DiLiM.
-- Phân tích: Connected components với liên thông 4/8; Particle analysis với diện tích tối thiểu và tùy chọn loại đối tượng chạm biên.
-- Đo hình học: Area, Perimeter, Circularity và Feret diameter. Có thể chọn các cột đo sẽ hiển thị trong bảng.
+- Sáu phương pháp ngưỡng hóa: Global cố định, Otsu, Triangle, Local (Sauvola), MoLiM, DiLiM.
+- Gán nhãn liên thông 4/8, lọc diện tích tối thiểu và loại đối tượng chạm biên.
+- Chọn Area, Perimeter, Circularity, Feret; hiển thị bảng từng đối tượng và thống kê trung bình.
 
-Tham số xuất hiện theo phương pháp: T cho Global, cửa sổ/k/R cho Sauvola, force cho MoLiM/DiLiM. Có lựa chọn chiều đối tượng sáng/tối và tóm tắt quy trình đang chọn. Chức năng đặt lại khôi phục toàn bộ cấu hình.
+Ảnh ban đầu và 16 nhãn là minh họa. Sau khi nhấn chạy, mặt nạ thô, nhãn sau lọc, bảng và số đếm là dữ liệu API thực tế. Đổi cấu hình làm kết quả cũ mất hiệu lực. Tham số chỉ hiển thị cho phương pháp tương ứng. Mặt nạ trước lọc có thể chứa nhiều vùng hơn ảnh nhãn sau lọc.
 
-Đã có tải ảnh bằng bộ chọn hoặc kéo thả, kiểm tra định dạng và dung lượng, xem trước ảnh, các tab ảnh gốc/mặt nạ/nhãn và so sánh. Mặt nạ, nhãn màu và 16 hạt ban đầu là minh họa tổng hợp, không phải kết quả thuật toán. Đổi cấu hình không tính lại ảnh mẫu. Ảnh tải lên chỉ có ảnh gốc; tab mặt nạ/nhãn hiển thị trạng thái chờ.
+Chỉ dùng đơn vị pixel. Chu vi đếm cạnh pixel; Feret từ bao lồi góc pixel. Local threshold và phân tích hạt giới hạn 4 triệu pixel; tối đa 2.000 đối tượng sau lọc. MoLiM/DiLiM chưa xác nhận tương đương end-to-end với Fiji. Chi tiết API, quy ước và giới hạn tại [BACKEND.md](../BACKEND.md).
 
-Otsu đã kết nối API Python: gửi ảnh gốc, nhận mặt nạ thô, ngưỡng, tỷ lệ pixel foreground và thời gian ngưỡng hóa. Các phương pháp còn lại chỉ cấu hình giao diện. Mặt nạ thật được hiển thị sau khi chạy Otsu, thay cho minh họa. Các tùy chọn phân tích hạt chưa áp dụng; bảng đo và số hạt giữ trống sau xử lý. Feret chỉ đường kính kẹp cực đại, không phải MinFeret. Chỉ dùng đơn vị pixel ở giai đoạn này. Chi tiết tại [BACKEND.md](../BACKEND.md).
+Tải bằng nút chọn hoặc kéo thả cả `.tif`/`.tiff`, kể cả khi trình duyệt không nhận MIME của tệp. TIFF được giải mã ở backend rồi trả PNG xem trước. Hỗ trợ TIFF xám/màu 8 bit, xám unsigned 16 bit và chọn từng trang của TIFF nhiều trang. Ảnh 16 bit quy đổi min–max từng trang về 8 bit; thông báo bên dưới tên tệp ghi rõ quy đổi và trang đang xử lý. Tệp tối đa 10 MB; TIFF float, signed và màu 16 bit chưa hỗ trợ.
 
 Font Be Vietnam Pro tải từ Google Fonts; khi ngoại tuyến dùng sans-serif hệ thống.

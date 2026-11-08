@@ -11,7 +11,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy
 from PIL import Image
-from src.algorithms import otsu, sauvola, particles, evaluate
+from src.otsu import otsu
+from src.local_threshold import sauvola
+from src.particle_analysis import particles
+from src.evaluation import evaluate
 
 
 def write_csv(path, rows):

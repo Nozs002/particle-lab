@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 
-from src.otsu_service import analyze_otsu, MAX_FILE_BYTES
+from src.otsu_service import analyze_otsu, analyze_image, MAX_FILE_BYTES, METHODS, preview_image
 
 WEB_ROOT = Path(__file__).resolve().parent / 'web'
 MAX_BODY_BYTES = 4 * ((MAX_FILE_BYTES + 2) // 3) + 4096
@@ -30,7 +30,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/health':
-            return self.send_json(200, {'status': 'ok', 'methods': ['otsu']})
+            return self.send_json(200, {'status': 'ok', 'methods': list(METHODS)})
         if self.path.startswith('/api/'):
             return self.send_json(404, {'error': 'API không tồn tại.'})
         return super().do_GET()
@@ -38,7 +38,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         # Close after each POST so rejected/unread bodies cannot become requests.
         self.close_connection = True
-        if self.path != '/api/otsu':
+        if self.path not in ('/api/otsu', '/api/analyze', '/api/preview'):
             return self.send_json(404, {'error': 'API không tồn tại.'})
         if self.headers.get('Transfer-Encoding'):
             return self.send_json(400, {'error': 'Không hỗ trợ Transfer-Encoding.'})
@@ -57,7 +57,7 @@ class Handler(SimpleHTTPRequestHandler):
             if len(body) != length:
                 raise ValueError('Nội dung yêu cầu không đầy đủ.')
             payload = json.loads(body)
-            result = analyze_otsu(payload)
+            result = {'/api/otsu': analyze_otsu, '/api/analyze': analyze_image, '/api/preview': preview_image}[self.path](payload)
         except (ValueError, UnicodeDecodeError, RecursionError) as error:
             return self.send_json(400, {'error': str(error)})
         except TimeoutError:
