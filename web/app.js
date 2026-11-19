@@ -277,9 +277,33 @@ function showParticles(result) {
   cards[1].textContent = mean('area_px'); cards[2].textContent = mean('circularity_grid');
   $('.metric>span').textContent = 'Đối tượng sau lọc';
   $('.metric-note').textContent = `Trước lọc: ${result.raw_object_count} vùng liên thông`;
-  $('#labels-caption').textContent = 'Nhãn đối tượng sau lọc';
+  $('#labels-caption').textContent = 'Số trên hạt khớp cột ĐỐI TƯỢNG';
   $('#labels-size').textContent = `${result.object_count} đối tượng`;
   updateConfiguration();
+}
+
+function drawParticleNumbers(canvas, particles) {
+  const ctx = canvas.getContext('2d');
+  // Keep numbers readable when the full-resolution image is fitted in the viewer.
+  const fontSize = Math.max(14, Math.max(canvas.width, canvas.height) / 360 * 14);
+  ctx.save();
+  ctx.font = `bold ${fontSize}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = fontSize / 4;
+  ctx.strokeStyle = '#10181c';
+  ctx.fillStyle = '#ffffff';
+  for (const particle of particles) {
+    const text = String(particle.label);
+    const marginX = Math.min(canvas.width / 2, ctx.measureText(text).width / 2 + ctx.lineWidth);
+    const marginY = Math.min(canvas.height / 2, fontSize / 2 + ctx.lineWidth);
+    const x = Math.max(marginX, Math.min(canvas.width - marginX, particle.centroid_x));
+    const y = Math.max(marginY, Math.min(canvas.height - marginY, particle.centroid_y));
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+  }
+  ctx.restore();
 }
 
 // Any changed processing parameter invalidates the previously displayed result.
@@ -321,6 +345,7 @@ $('#analyze').addEventListener('click', async () => {
     const labelBuffer = document.createElement('canvas');
     await Promise.all([loadResultImage(result.mask_png, maskBuffer), loadResultImage(result.labels_png, labelBuffer)]);
     if (revision !== imageRevision) return;
+    drawParticleNumbers(labelBuffer, result.particles || []);
     for (const [target, buffer] of [[mask, maskBuffer], [$('#labels'), labelBuffer]]) {
       target.width = buffer.width; target.height = buffer.height;
       target.getContext('2d').drawImage(buffer, 0, 0);
@@ -335,8 +360,8 @@ $('#analyze').addEventListener('click', async () => {
     $('#mask-size').textContent = `${result.width} × ${result.height} px`;
     $('#view-status').textContent = `${methods[method][0]} · nhãn và phép đo sau lọc`;
     $('.sample-tag').textContent = 'KẾT QUẢ';
-    showParticles(result); setView('compare');
-    toast(`Đã phân tích: ${result.object_count} đối tượng sau lọc. Mặt nạ hiển thị là kết quả trước lọc.`);
+    showParticles(result); setView('labels');
+    toast(`Đã phân tích: ${result.object_count} đối tượng sau lọc. Số trên hạt khớp cột ĐỐI TƯỢNG trong bảng.`);
   } catch (error) {
     if (revision === imageRevision) toast(error.name === 'AbortError' ? 'Yêu cầu quá thời gian. Hãy thử ảnh nhỏ hơn.' : error.message || 'Không kết nối được máy chủ.');
   } finally {
