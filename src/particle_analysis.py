@@ -1,7 +1,7 @@
 """Particle filtering, counting and orchestration of geometric measurements."""
 import numpy as np
 from scipy import ndimage
-from src.connected_components import connected_components
+from src.connected_components import connected_components, separate_touching_particles
 from src.area import area as measure_area
 from src.perimeter import perimeter as measure_perimeter
 from src.circularity import circularity as measure_circularity
@@ -9,8 +9,14 @@ from src.feret_diameter import feret_diameter
 
 
 def analyze_particles(mask, connectivity=8, min_area=20, exclude_edges=False,
-                      measurements=('area', 'perimeter', 'circularity', 'feret'), max_objects=2000):
-    labels, count = connected_components(mask, connectivity)
+                      measurements=('area', 'perimeter', 'circularity', 'feret'), max_objects=2000,
+                      separate_touching=False, min_distance=5, smooth_sigma=1.0):
+    if separate_touching:
+        labels, count = separate_touching_particles(
+            mask, min_distance=min_distance, smooth_sigma=smooth_sigma,
+            connectivity=connectivity)
+    else:
+        labels, count = connected_components(mask, connectivity)
     areas = np.bincount(labels.ravel())
     keep = areas >= min_area
     keep[0] = False

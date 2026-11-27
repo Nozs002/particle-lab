@@ -42,6 +42,30 @@ python run_experiments.py
 
 Kết quả được tạo trong `results/synthetic/`, gồm ảnh đầu vào, nhãn tham chiếu, mặt nạ, bảng đo, ảnh so sánh, metric, thời gian và thông tin môi trường. Đây là dữ liệu phát triển tổng hợp, chưa phải đánh giá chất lượng trên ảnh thực hoặc đối chiếu Fiji/ImageJ.
 
+Để đánh giá sáu thuật toán trên dataset gồm các file `.npy` ghép cặp trong `dataset/images/` và `dataset/gt/`:
+
+```powershell
+python evaluate_dataset.py
+```
+
+Kết quả trung bình theo thuật toán được lưu vào `results/dataset_metrics.csv`; các lỗi riêng lẻ (nếu có) được ghi vào `results/dataset_metrics_errors.csv`. Script giả định ảnh float được chuẩn hóa về `[0, 1]`, GT dùng `0` cho foreground tối, và đảo ảnh trước khi phân ngưỡng theo quy ước foreground sáng của project. Các metric dùng `src/evaluation.py`, ghép object tại IoU `0.5` và lọc component dự đoán nhỏ hơn 20 pixel. Có thể đổi thư mục dữ liệu hoặc các thiết lập này bằng `python evaluate_dataset.py --help`.
+
+### Đánh giá BBBC2018
+
+Dataset BBBC2018 gốc trong `dataset/bbbc_dataset2018/` được giữ nguyên. Chuẩn bị một ảnh grayscale uint8 cho mỗi ảnh, mask hợp pixel (foreground lưu là 0) và bản đồ nhãn instance riêng để tính metric object:
+
+```powershell
+python prepare_bbbc2018.py
+python evaluate_dataset.py `
+  --images-dir dataset/bbbc2018_eval/images `
+  --gt-dir dataset/bbbc2018_eval/gt `
+  --instance-gt-dir dataset/bbbc2018_eval/instance_gt `
+  --foreground-polarity bright `
+  --output results/bbbc2018_metrics.csv
+```
+
+Ảnh grayscale uint8 được giữ nguyên cường độ; BBBC dùng foreground sáng nên cần chọn `--foreground-polarity bright` (dataset cũ mặc định là `dark`). Pixel IoU/Dice được tính trên mask hợp; số lượng object, precision/recall/F1 dùng nhãn từ từng mask gốc để không gộp các tế bào chỉ vì chúng chạm nhau. Các mask gốc trong `masks/` không bị xóa hay sửa. Mask instance chồng pixel (nếu có) được phân xử theo thứ tự tên file tăng dần; số pixel chồng lấp được in ra khi chuẩn bị dữ liệu.
+
 ## Cấu trúc mã nguồn
 
 ```text
